@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zatnode.onrender.com/sitemap.xml
