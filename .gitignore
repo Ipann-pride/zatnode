@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.exe
+public/bg.mp4
+android/.gradle/
+android/app/build/
