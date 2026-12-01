@@ -154,6 +154,93 @@
     .btn-lang-bm { background: #38bdf8; color: #082f49; }
     .btn-lang-bi { background: #22c55e; color: #052e16; }
 
+    /* =========================================================
+       MODAL PEMILIHAN WATAK (MALE / FEMALE) SEBELUM AI BERMULA
+       ========================================================= */
+    #characterOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10002;
+      padding: 20px;
+    }
+    .char-modal {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #38bdf8;
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.78);
+    }
+    .char-modal h2 {
+      color: #38bdf8;
+      margin: 0 0 6px;
+      font-size: 1.22rem;
+    }
+    .char-modal p {
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      margin: 0 0 18px;
+      line-height: 1.45;
+    }
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .char-card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0;
+    }
+    .char-card:hover {
+      transform: translateY(-4px);
+    }
+    .char-card.male:hover, .char-card.male.terpilih {
+      border-color: #38bdf8;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+    .char-card.female:hover, .char-card.female.terpilih {
+      border-color: #f472b6;
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.35);
+    }
+    .char-card img {
+      width: 112px;
+      height: 122px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+    }
+    .char-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      width: 100%;
+    }
+    .char-badge.male {
+      background: #38bdf8;
+      color: #082f49;
+    }
+    .char-badge.female {
+      background: #f472b6;
+      color: #500724;
+    }
+
     /* Modal Tetapan WiFi & Blynk Dinamik */
     #settingsOverlay {
       position: fixed;
@@ -245,15 +332,15 @@
     }
     .top-actions {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       align-items: center;
       flex-shrink: 0;
     }
     .btn-bgm {
       width: auto;
       margin: 0;
-      padding: 6px 8px;
-      font-size: 0.72rem;
+      padding: 6px 7px;
+      font-size: 0.7rem;
       background: rgba(51, 65, 85, 0.85);
       color: #cbd5e1;
       border: 1px solid #475569;
@@ -267,17 +354,27 @@
     .btn-top-ai {
       width: auto;
       margin: 0;
-      padding: 6px 8px;
-      font-size: 0.72rem;
+      padding: 6px 7px;
+      font-size: 0.7rem;
       background: #10b981;
       color: #052e16;
+      border-radius: 8px;
+    }
+    .btn-switch-char {
+      width: auto;
+      margin: 0;
+      padding: 6px 7px;
+      font-size: 0.74rem;
+      background: rgba(51, 65, 85, 0.85);
+      color: #f8fafc;
+      border: 1px solid #64748b;
       border-radius: 8px;
     }
     .btn-switch-lang {
       width: auto;
       margin: 0;
-      padding: 6px 8px;
-      font-size: 0.72rem;
+      padding: 6px 7px;
+      font-size: 0.7rem;
       background: rgba(51, 65, 85, 0.85);
       color: #e2e8f0;
       border: 1px solid #475569;
@@ -286,8 +383,8 @@
     .btn-settings-top {
       width: auto;
       margin: 0;
-      padding: 6px 8px;
-      font-size: 0.76rem;
+      padding: 6px 7px;
+      font-size: 0.74rem;
       background: rgba(51, 65, 85, 0.85);
       color: #38bdf8;
       border: 1px solid #38bdf8;
@@ -886,8 +983,8 @@
   </defs>
 </svg>
 
-<!-- Lapisan Latar Belakang Live Wallpaper (Sama Lebar Dengan Kotak) -->
-<div class="bg-ambient-fill"></div>
+<!-- Lapisan Latar Belakang Live Wallpaper (bg.mp4 untuk Female, bg2.mp4 untuk Male) -->
+<div id="bgAmbientFill" class="bg-ambient-fill"></div>
 <div class="bg-vertical-stage">
   <img id="bgImageMain" class="bg-hd-media" src="bg.jpg" alt="Background HD">
   <video id="bgVideoLayer" class="bg-hd-media" style="display:none;" autoplay loop muted playsinline>
@@ -903,11 +1000,29 @@
 
 <div id="languageOverlay">
   <div class="lang-modal">
-    <h2>ZATNODE</h2>
+    <h2>ZATNODE AI</h2>
     <p>Sila pilih bahasa sebelum bermula<br><small>Please select your language before starting</small></p>
     <div class="lang-grid">
       <button class="btn-lang-bm" onclick="pilihBahasa('bm')">Bahasa Melayu (BM)</button>
       <button class="btn-lang-bi" onclick="pilihBahasa('bi')">English (BI)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pemilihan Watak Male / Female Sebelum AI Dimulakan -->
+<div id="characterOverlay">
+  <div class="char-modal">
+    <h2 id="charModalTitle">PILIH WATAK PEMBANTU AI</h2>
+    <p id="charModalDesc">Sila pilih watak pembantu kesihatan anda sebelum memulakan aplikasi</p>
+    <div class="char-grid">
+      <button type="button" id="cardCharMale" class="char-card male" onclick="pilihWatak('male')">
+        <img id="previewCharMale" src="character_male.png" alt="Male Character">
+        <span class="char-badge male" id="lblCharMale">👨 Male (Lelaki)</span>
+      </button>
+      <button type="button" id="cardCharFemale" class="char-card female" onclick="pilihWatak('female')">
+        <img id="previewCharFemale" src="character.png" alt="Female Character">
+        <span class="char-badge female" id="lblCharFemale">👩 Female (Perempuan)</span>
+      </button>
     </div>
   </div>
 </div>
@@ -948,6 +1063,7 @@
       <div class="top-actions">
         <button id="btnToggleBgm" class="btn-bgm" onclick="toggleBgm()" title="Muzik Latar">🔇 MUSIC</button>
         <button class="btn-top-ai" onclick="fokusKotakAI()">🤖 AI</button>
+        <button id="btnSwitchChar" class="btn-switch-char" onclick="bukaPilihanWatak()" title="Tukar Watak Male/Female">👩</button>
         <button class="btn-switch-lang" onclick="tukarBahasa()">🌐 BM/BI</button>
         <button class="btn-settings-top" onclick="bukaTetapan()" title="Tetapan WiFi & Blynk">⚙️</button>
       </div>
@@ -1093,8 +1209,7 @@
      ========================================================= -->
 <div class="health-coach-wrapper">
   <button type="button" id="btnHealthCoach" class="btn-health-coach" onclick="sebutKataKesihatan()" title="Tekan untuk dengar kata-kata kesihatan">
-    <img id="imgHealthCoach" src="character2.png" alt="Pembantu Kesihatan" style="width: 100%; height: 100%; object-fit: contain;"
-         onerror="this.src='character.png';">
+    <img id="imgHealthCoach" src="character2.png" alt="Pembantu Kesihatan" style="width: 100%; height: 100%; object-fit: contain;">
   </button>
 
   <div id="coachSpeechBubble" class="coach-speech-bubble">
@@ -1131,7 +1246,7 @@
 <!-- WATAK AI TERAPUNG DI PENJURU KANAN BAWAH -->
 <button type="button" id="aiRobotFloatingBtn" class="ai-fab-robot" onclick="toggleAiChat()" title="Tanya AI Kesihatan">
   <span class="ai-fab-tag">AI 💬</span>
-  <img src="character.png" alt="AI Character" style="width: 100%; height: 100%; object-fit: contain;">
+  <img id="imgAiFloating" src="character.png" alt="AI Character" style="width: 100%; height: 100%; object-fit: contain;">
 </button>
 
 <script>
@@ -1251,9 +1366,9 @@
   }
 
   /* =========================================================
-     AUTO-SEMAK VIDEO (bg.mp4) ATAU GAMBAR HD (bg.jpg)
+     AUTO-SEMAK VIDEO (bg.mp4 / bg2.mp4) ATAU GAMBAR HD (bg.jpg / bg2.jpg)
      ========================================================= */
-  (function semakMediaLatarBelakang() {
+  (function daftarPendengarMediaLatar() {
     const videoEl = document.getElementById('bgVideoLayer');
     const sourceEl = document.getElementById('bgVideoSource');
     const imgEl = document.getElementById('bgImageMain');
@@ -1267,6 +1382,7 @@
     videoEl.addEventListener('loadeddata', () => {
       imgEl.style.display = 'none';
       videoEl.style.display = 'block';
+      videoEl.play().catch(() => {});
     });
 
     videoEl.addEventListener('error', tunjukGambar);
@@ -1461,6 +1577,8 @@
   const KUNCI_SIMPANAN = 'ai_health_assistant_kekal_v3';
 
   let bahasaAktif = 'bm';
+  let watakAktif = 'female';
+  let watakSudahDipilih = false;
   let bmr = 0;
   let keperluanKalori = 0;
   let kaloriDiambil = 0;
@@ -1484,9 +1602,153 @@
 
   mobilenet.load().then(model => { modelAI = model; });
 
+  /* =========================================================
+     KONFIGURASI WATAK MALE & FEMALE (GAMBAR, VIDEO BG, AUDIO & DIALOG)
+     ========================================================= */
+  const SVG_MALE_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+      <defs>
+        <linearGradient id="bgM" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="115" r="78" fill="url(#bgM)" opacity="0.22"/>
+      <path d="M52 205 C52 162, 148 162, 148 205 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+      <path d="M84 166 L100 192 L116 166" fill="none" stroke="#38bdf8" stroke-width="4"/>
+      <circle cx="100" cy="108" r="42" fill="#fed7aa"/>
+      <path d="M56 102 C56 54, 144 54, 144 102 C136 74, 114 70, 100 76 C84 70, 64 76, 56 102 Z" fill="#0f172a"/>
+      <circle cx="85" cy="108" r="4.5" fill="#0f172a"/>
+      <circle cx="115" cy="108" r="4.5" fill="#0f172a"/>
+      <path d="M88 126 Q100 135 112 126" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="52" y="96" width="8" height="22" rx="4" fill="#38bdf8"/>
+      <rect x="140" y="96" width="8" height="22" rx="4" fill="#38bdf8"/>
+    </svg>`
+  );
+
+  const konfigurasiWatak = {
+    female: {
+      aiImg: "character.png",
+      coachImg: "character2.png",
+      fallbackImg: "character.png",
+      bgVideo: "bg.mp4",
+      bgImage: "bg.jpg",
+      ikon: "👩",
+      pitch: 1.08,
+      rate: 0.96,
+      prefixAudio: ""
+    },
+    male: {
+      aiImg: "character_male.png",
+      coachImg: "character_male2.png",
+      fallbackImg: SVG_MALE_FALLBACK,
+      bgVideo: "bg2.mp4",
+      bgImage: "bg2.jpg",
+      ikon: "👨",
+      pitch: 0.85,
+      rate: 0.98,
+      prefixAudio: "male_"
+    }
+  };
+
+  function setupFallbackPratontonWatak() {
+    const prevMale = document.getElementById('previewCharMale');
+    if (prevMale) {
+      prevMale.onerror = () => { prevMale.src = SVG_MALE_FALLBACK; };
+    }
+  }
+  setupFallbackPratontonWatak();
+
+  function kemaskiniLatarBelakangWatak() {
+    const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
+    const videoEl = document.getElementById('bgVideoLayer');
+    const sourceEl = document.getElementById('bgVideoSource');
+    const imgEl = document.getElementById('bgImageMain');
+    const ambientEl = document.getElementById('bgAmbientFill');
+
+    if (imgEl) {
+      imgEl.onload = () => {
+        if (ambientEl) ambientEl.style.backgroundImage = `url('${imgEl.src}')`;
+      };
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = 'bg.jpg';
+        if (ambientEl) ambientEl.style.backgroundImage = "url('bg.jpg')";
+      };
+      imgEl.src = cfg.bgImage;
+    }
+
+    if (videoEl && sourceEl) {
+      const sumberSemasa = sourceEl.getAttribute('src');
+      if (sumberSemasa !== cfg.bgVideo) {
+        videoEl.style.display = 'none';
+        if (imgEl) imgEl.style.display = 'block';
+        sourceEl.setAttribute('src', cfg.bgVideo);
+        videoEl.load();
+        videoEl.play().catch(() => {});
+      }
+    }
+  }
+
+  function terapkanWatak() {
+    const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
+    const imgCoach = document.getElementById('imgHealthCoach');
+    const imgAi = document.getElementById('imgAiFloating');
+    const btnSwitch = document.getElementById('btnSwitchChar');
+
+    if (imgAi) {
+      imgAi.onerror = () => { imgAi.src = cfg.fallbackImg; };
+      imgAi.src = cfg.aiImg;
+    }
+
+    if (imgCoach) {
+      imgCoach.onerror = () => {
+        if (watakAktif === 'male') {
+          imgCoach.onerror = () => { imgCoach.src = SVG_MALE_FALLBACK; };
+          imgCoach.src = 'character_male.png';
+        } else {
+          imgCoach.src = 'character.png';
+        }
+      };
+      imgCoach.src = cfg.coachImg;
+    }
+
+    if (btnSwitch) {
+      btnSwitch.innerText = cfg.ikon;
+    }
+
+    const cardMale = document.getElementById('cardCharMale');
+    const cardFemale = document.getElementById('cardCharFemale');
+    if (cardMale) cardMale.classList.toggle('terpilih', watakAktif === 'male');
+    if (cardFemale) cardFemale.classList.toggle('terpilih', watakAktif === 'female');
+
+    kemaskiniLatarBelakangWatak();
+    terapkanBahasa();
+  }
+
+  function bukaPilihanWatak() {
+    terapkanBahasa();
+    document.getElementById('characterOverlay').style.display = 'flex';
+  }
+
+  function pilihWatak(jenis) {
+    watakAktif = (jenis === 'male') ? 'male' : 'female';
+    watakSudahDipilih = true;
+    document.getElementById('characterOverlay').style.display = 'none';
+    tutupDialogCoach();
+    terapkanWatak();
+    simpanKeadaan();
+    hantarKePelayan();
+    mulaBgm();
+  }
+
   const kamusTeks = {
     bm: {
       appTitle: "ZATNODE",
+      charModalTitle: "PILIH WATAK PEMBANTU AI",
+      charModalDesc: "Sila pilih watak pembantu kesihatan anda sebelum memulakan aplikasi",
+      lblCharMale: "👨 Male (Lelaki)",
+      lblCharFemale: "👩 Female (Perempuan)",
       espWait: "⚪ ESP32: Menunggu...",
       espOn: "🟢 ESP32: Bersambung",
       blynkOn: "🟢 Blynk: Online",
@@ -1534,6 +1796,7 @@
       btnMendengar: "🔴 MENDENGAR...",
       congratsAir: "TAHNIAH! ANDA TELAH CAPAI SASARAN MINUM AIR",
       suaraAirPenuh: "Wah! Nampaknya awak telah minum air dengan secukupnya!",
+      suaraAirPenuhMale: "Mantap bro! Sasaran air harian 2500 ml awak dah tercapai sepenuhnya!",
       voicePrompt: "Sebut jumlah air diminum (cth: 250 ml atau 500)...",
       voiceUnknown: "Jumlah ml tidak dikesan. Cuba sebut nombor seperti '250 ml'.",
       voiceUnsupported: "Pelayar ini tidak menyokong input suara. Sila taip secara manual.",
@@ -1546,7 +1809,9 @@
       alertMinum: "💧 MASA MINUM AIR! (1 Jam telah berlalu)",
       alertSenaman: "🏃 MASA BERSENAM! (30 Minit telah berlalu)",
       suaraMinum: "Um... dah cukup satu jam. Jangan lupa minum air sekarang ya, nanti badan awak cepat letih.",
+      suaraMinumMale: "Dah cukup satu jam ni! Jom minum segelas air dulu supaya badan kekal segar dan fokus.",
       suaraSenaman: "Dah 30 minit awak duduk... jom bangun dan bersenam ringan sekejap.",
+      suaraSenamanMale: "Dah 30 minit duduk tu! Bangun sekejap, buat regangan atau senaman ringan supaya badan cergas.",
       kataKesihatan: [
         "Um... jangan lupa jaga kesihatan ya. Badan yang sihat buat hati pun tenang.",
         "Minum air kosong secukupnya... teh hijau pun bagus, tapi air masak tetap paling penting.",
@@ -1556,12 +1821,22 @@
         "Tidur awal malam ni tau. Rehat yang cukup penting untuk kesihatan awak.",
         "Saya sentiasa sokong awak. Jom capai sasaran kalori dan air hari ini sama-sama."
       ],
+      kataKesihatanMale: [
+        "Jaga kesihatan baik-baik! Badan yang kuat dan cergas bantu awak capai apa saja target hari ni.",
+        "Pastikan minum air kosong secukupnya supaya metabolisme dan fokus awak sentiasa berada di tahap terbaik.",
+        "Kalau dah lama menghadap skrin atau belajar, rehatkan mata sekejap dan tarik nafas dalam-dalam.",
+        "Luangkan sekurang-kurangnya 30 minit bersenam setiap hari untuk kekalkan stamina dan kecergasan.",
+        "Jangan langkau waktu makan! Kawal kalori dengan bijak dan pilih makanan yang seimbang.",
+        "Tidur awal dan cukupkan rehat malam ni supaya otot dan tenaga awak pulih sepenuhnya.",
+        "Saya sentiasa di sini bantu pantau kesihatan awak. Jom habiskan target kalori dan air hari ini!"
+      ],
       aiScanning: "⏳ AI sedang mengimbas gambar makanan anda...",
       aiLoading: "⏳ Memuatkan model AI kali pertama, sila tunggu sebentar...",
       aiError: "❌ Gagal memproses gambar. Sila pastikan sambungan internet aktif.",
       titleAiChat: "🤖 TANYA AI KESIHATAN",
       badgeAiInstant: "⚡ AI Pintar Aktif",
       aiWelcome: "Hai. Kalau awak nak tahu pasal kalori makanan, baki kalori atau air awak hari ni, BMI, ataupun tips kesihatan... tanyalah. Saya... akan cuba bantu.",
+      aiWelcomeMale: "Hai! Saya pembantu kesihatan ZatNode AI awak. Tanya saja pasal kalori makanan, baki kalori, pengambilan air, BMI, atau tip senaman—saya sedia membantu!",
       phSoalanAi: "Tanya soalan kesihatan anda...",
       btnHantarAi: "Tanya",
       chipsAi: [
@@ -1573,6 +1848,10 @@
     },
     bi: {
       appTitle: "ZATNODE",
+      charModalTitle: "CHOOSE AI ASSISTANT CHARACTER",
+      charModalDesc: "Please select your health assistant character before starting the app",
+      lblCharMale: "👨 Male",
+      lblCharFemale: "👩 Female",
       espWait: "⚪ ESP32: Waiting...",
       espOn: "🟢 ESP32: Connected",
       blynkOn: "🟢 Blynk: Online",
@@ -1620,6 +1899,7 @@
       btnMendengar: "🔴 LISTENING...",
       congratsAir: "CONGRATULATIONS! YOU HAVE REACHED YOUR WATER INTAKE TARGET",
       suaraAirPenuh: "Wow! It looks like you have drunk enough water!",
+      suaraAirPenuhMale: "Awesome job! You have hit your 2500 ml daily hydration target!",
       voicePrompt: "Say the water amount drank (e.g., 250 ml or 500)...",
       voiceUnknown: "Could not detect ml amount. Try saying a number like '250 ml'.",
       voiceUnsupported: "This browser does not support voice input. Please type manually.",
@@ -1632,7 +1912,9 @@
       alertMinum: "💧 TIME TO DRINK WATER! (1 Hour has passed)",
       alertSenaman: "🏃 TIME TO EXERCISE! (30 Minutes have passed)",
       suaraMinum: "Um... it has been an hour. Please drink some water now, okay? I want you to stay hydrated.",
+      suaraMinumMale: "One hour has passed! Grab a glass of water right now to keep your energy and focus sharp.",
       suaraSenaman: "You have been sitting for 30 minutes... let's stand up and do some light stretching together.",
+      suaraSenamanMale: "You have been sitting for 30 minutes! Stand up, stretch out, and get your blood flowing.",
       kataKesihatan: [
         "Um... please take good care of your health. Staying healthy is really important to me.",
         "Make sure to drink plenty of plain water... green tea is nice, but water comes first.",
@@ -1642,12 +1924,22 @@
         "Try to sleep early tonight. Good rest helps your body recover properly.",
         "I am always cheering for you. Let's reach today's calorie and water goals together."
       ],
+      kataKesihatanMale: [
+        "Take great care of your health! A strong, energized body helps you crush your daily goals.",
+        "Keep drinking plenty of water so your metabolism and focus stay at peak performance.",
+        "If you have been staring at a screen or studying for long, rest your eyes and take a deep breath.",
+        "Just 30 minutes of exercise each day goes a long way for your stamina and fitness.",
+        "Never skip meals! Manage your calorie intake wisely with balanced nutrition.",
+        "Get to sleep early tonight so your body and energy recover completely.",
+        "I have got your back! Let's hit today's calorie and hydration targets together."
+      ],
       aiScanning: "⏳ AI is scanning your food photo...",
       aiLoading: "⏳ Loading AI model for the first time, please wait...",
       aiError: "❌ Failed to process image. Please check your internet connection.",
       titleAiChat: "🤖 ASK HEALTH AI",
       badgeAiInstant: "⚡ Smart AI Active",
       aiWelcome: "Hi. If you want to know about food calories, your remaining calories or water today, BMI, or health tips... just ask. I... will try my best to help.",
+      aiWelcomeMale: "Hey there! I am your ZatNode AI health coach. Ask me anything about food calories, remaining intake, hydration, BMI, or workout tips—I am ready to help!",
       phSoalanAi: "Ask your health question...",
       btnHantarAi: "Ask",
       chipsAi: [
@@ -1667,10 +1959,24 @@
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
 
+      const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
       const ucapan = new SpeechSynthesisUtterance(teks);
       ucapan.lang = bahasaAktif === 'bm' ? 'ms-MY' : 'en-US';
-      ucapan.rate = 0.96;
-      ucapan.pitch = 1.08;
+      ucapan.rate = cfg.rate;
+      ucapan.pitch = cfg.pitch;
+
+      const senaraiSuara = window.speechSynthesis.getVoices();
+      if (senaraiSuara && senaraiSuara.length > 0) {
+        const kodBahasa = bahasaAktif === 'bm' ? 'ms' : 'en';
+        const suaraBahasa = senaraiSuara.filter(v => v.lang.toLowerCase().startsWith(kodBahasa));
+        const kataKunciJantina = watakAktif === 'male'
+          ? ['male', 'david', 'mark', 'daniel', 'guy', 'james', 'rizal', 'lelaki']
+          : ['female', 'zira', 'samantha', 'hazel', 'jenny', 'aria', 'yasmin', 'perempuan'];
+        const suaraPadan = suaraBahasa.find(v =>
+          kataKunciJantina.some(k => v.name.toLowerCase().includes(k))
+        );
+        if (suaraPadan) ucapan.voice = suaraPadan;
+      }
 
       const btnCoach = document.getElementById('btnHealthCoach');
       ucapan.onstart = () => {
@@ -1771,14 +2077,16 @@
   }
 
   function sebutKataKesihatan() {
-    const senarai = kamusTeks[bahasaAktif].kataKesihatan;
+    const t = kamusTeks[bahasaAktif];
+    const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
+    const senarai = (watakAktif === 'male') ? t.kataKesihatanMale : t.kataKesihatan;
     let indeks = Math.floor(Math.random() * senarai.length);
     if (indeks === indeksKataTerakhir && senarai.length > 1) {
       indeks = (indeks + 1) % senarai.length;
     }
     indeksKataTerakhir = indeks;
     const ayat = senarai[indeks];
-    const laluanMp3 = `audio/${bahasaAktif}_${indeks}.mp3`;
+    const laluanMp3 = `audio/${cfg.prefixAudio}${bahasaAktif}_${indeks}.mp3`;
     watakKiriBercakap(ayat, false, laluanMp3);
   }
 
@@ -1822,8 +2130,13 @@
     document.getElementById('languageOverlay').style.display = 'none';
     terapkanBahasa();
     simpanKeadaan();
-    hantarKePelayan();
-    mulaBgm();
+
+    if (!watakSudahDipilih) {
+      bukaPilihanWatak();
+    } else {
+      hantarKePelayan();
+      mulaBgm();
+    }
   }
 
   function tukarBahasa() {
@@ -1857,6 +2170,12 @@
     const t = kamusTeks[bahasaAktif];
     document.documentElement.lang = bahasaAktif === 'bm' ? 'ms' : 'en';
     document.getElementById('appTitle').innerText = t.appTitle;
+
+    document.getElementById('charModalTitle').innerText = t.charModalTitle;
+    document.getElementById('charModalDesc').innerText = t.charModalDesc;
+    document.getElementById('lblCharMale').innerText = t.lblCharMale;
+    document.getElementById('lblCharFemale').innerText = t.lblCharFemale;
+
     document.getElementById('btnTestSound').innerText = t.testSound;
     document.getElementById('lblTimerMinum').innerText = t.timerMinum;
     document.getElementById('lblTimerSenaman').innerText = t.timerSenaman;
@@ -1909,7 +2228,9 @@
     document.getElementById('inputSoalanAI').placeholder = t.phSoalanAi;
     document.getElementById('btnHantarAI').innerText = t.btnHantarAi;
     const welcomeEl = document.getElementById('aiWelcomeMsg');
-    if (welcomeEl) welcomeEl.innerText = t.aiWelcome;
+    if (welcomeEl) {
+      welcomeEl.innerText = (watakAktif === 'male') ? t.aiWelcomeMale : t.aiWelcome;
+    }
 
     const chipsBox = document.getElementById('aiChipsContainer');
     chipsBox.innerHTML = '';
@@ -1930,6 +2251,8 @@
   function simpanKeadaan() {
     const dataSimpan = {
       bahasaAktif,
+      watakAktif,
+      watakSudahDipilih,
       bmr,
       keperluanKalori,
       kaloriDiambil,
@@ -1950,6 +2273,10 @@
       try {
         const d = JSON.parse(tersimpan);
         if (d.bahasaAktif === 'bm' || d.bahasaAktif === 'bi') bahasaAktif = d.bahasaAktif;
+        if (d.watakAktif === 'male' || d.watakAktif === 'female') {
+          watakAktif = d.watakAktif;
+          watakSudahDipilih = Boolean(d.watakSudahDipilih);
+        }
         bmr = Number(d.bmr) || 0;
         keperluanKalori = Number(d.keperluanKalori) || 0;
         kaloriDiambil = Number(d.kaloriDiambil) || 0;
@@ -1969,10 +2296,14 @@
           kemaskiniPaparan();
           document.getElementById('borangData').classList.add('hidden');
           document.getElementById('paparanKeputusan').classList.remove('hidden');
+
+          if (!watakSudahDipilih) {
+            bukaPilihanWatak();
+          }
         }
       } catch (e) {}
     }
-    terapkanBahasa();
+    terapkanWatak();
   }
 
   async function hantarKePelayan() {
@@ -2005,6 +2336,7 @@
           baki: bakiKalori,
           air: airDiambil,
           bahasa: bahasaAktif,
+          watak: watakAktif,
           blynkToken: tokenBlynk
         })
       });
@@ -2148,6 +2480,7 @@
 
   function tambahAir(jumlahMl) {
     const t = kamusTeks[bahasaAktif];
+    const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
     const tambah = Math.round(Number(jumlahMl) || 0);
     if (tambah <= 0) return;
 
@@ -2165,7 +2498,8 @@
     hantarKePelayan();
 
     if (belumCapaiSebelumIni && airDiambil >= HAD_AIR_MAKS) {
-      watakKiriBercakap(t.suaraAirPenuh, false, `audio/${bahasaAktif}_air_penuh.mp3`);
+      const ucapanPenuh = (watakAktif === 'male') ? t.suaraAirPenuhMale : t.suaraAirPenuh;
+      watakKiriBercakap(ucapanPenuh, false, `audio/${cfg.prefixAudio}${bahasaAktif}_air_penuh.mp3`);
     }
   }
 
@@ -2360,21 +2694,26 @@
   }
 
   setInterval(() => {
-    // Tunggu sehingga pengguna selesai memilih bahasa sebelum pemasa mula berjalan
+    // Tunggu sehingga pengguna selesai memilih bahasa & watak sebelum pemasa mula berjalan
     const langOverlay = document.getElementById('languageOverlay');
-    if (langOverlay && langOverlay.style.display !== 'none') return;
+    const charOverlay = document.getElementById('characterOverlay');
+    if ((langOverlay && langOverlay.style.display !== 'none') ||
+        (charOverlay && charOverlay.style.display !== 'none')) return;
 
     const t = kamusTeks[bahasaAktif];
+    const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
 
     if (saatMinum > 0) saatMinum--;
     if (saatMinum <= 0) {
-      paparAmaran(t.alertMinum, t.suaraMinum, `audio/${bahasaAktif}_minum.mp3`);
+      const dialogMinum = (watakAktif === 'male') ? t.suaraMinumMale : t.suaraMinum;
+      paparAmaran(t.alertMinum, dialogMinum, `audio/${cfg.prefixAudio}${bahasaAktif}_minum.mp3`);
       saatMinum = MASA_MINUM;
     }
 
     if (saatSenaman > 0) saatSenaman--;
     if (saatSenaman <= 0) {
-      paparAmaran(t.alertSenaman, t.suaraSenaman, `audio/${bahasaAktif}_senaman.mp3`);
+      const dialogSenaman = (watakAktif === 'male') ? t.suaraSenamanMale : t.suaraSenaman;
+      paparAmaran(t.alertSenaman, dialogSenaman, `audio/${cfg.prefixAudio}${bahasaAktif}_senaman.mp3`);
       saatSenaman = MASA_SENAMAN;
     }
 
@@ -2456,7 +2795,9 @@
 
           if (airSebelum < HAD_AIR_MAKS && airDiambil >= HAD_AIR_MAKS) {
             const t = kamusTeks[bahasaAktif];
-            watakKiriBercakap(t.suaraAirPenuh, false, `audio/${bahasaAktif}_air_penuh.mp3`);
+            const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
+            const ucapanPenuh = (watakAktif === 'male') ? t.suaraAirPenuhMale : t.suaraAirPenuh;
+            watakKiriBercakap(ucapanPenuh, false, `audio/${cfg.prefixAudio}${bahasaAktif}_air_penuh.mp3`);
           }
         } else if (sudahDikira && Number(d.bmr) === 0 && Number(d.keperluan) === 0) {
           laksanaResetPaparan(true);
@@ -2497,6 +2838,7 @@
         body: JSON.stringify({
           soalan,
           bahasa: bahasaAktif,
+          watak: watakAktif,
           konteks: {
             bmr,
             keperluanKalori,
