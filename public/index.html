@@ -2781,7 +2781,25 @@
 
       if (d.amaran && d.amaran !== amaranTerakhirEsp) {
         amaranTerakhirEsp = d.amaran;
-        paparAmaran('⚠️ ' + d.amaran, d.amaran);
+        const t = kamusTeks[bahasaAktif];
+        const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
+        const teksAmaran = d.amaran.toLowerCase();
+
+        if (teksAmaran.includes('bersenam') || teksAmaran.includes('senaman') || teksAmaran.includes('exercise')) {
+          const dialogSenaman = (watakAktif === 'male') ? t.suaraSenamanMale : t.suaraSenaman;
+          paparAmaran('⚠️ ' + d.amaran, dialogSenaman, `audio/${cfg.prefixAudio}${bahasaAktif}_senaman.mp3`);
+          saatSenaman = MASA_SENAMAN;
+          document.getElementById('paparSenaman').innerText = formatMasa(saatSenaman);
+          simpanKeadaan();
+        } else if (teksAmaran.includes('minum') || teksAmaran.includes('air') || teksAmaran.includes('water')) {
+          const dialogMinum = (watakAktif === 'male') ? t.suaraMinumMale : t.suaraMinum;
+          paparAmaran('⚠️ ' + d.amaran, dialogMinum, `audio/${cfg.prefixAudio}${bahasaAktif}_minum.mp3`);
+          saatMinum = MASA_MINUM;
+          document.getElementById('paparMinum').innerText = formatMasa(saatMinum);
+          simpanKeadaan();
+        } else {
+          paparAmaran('⚠️ ' + d.amaran, d.amaran);
+        }
       }
 
       if (Date.now() > kunciTindihHingga && !d.perluSyncKeEsp) {
