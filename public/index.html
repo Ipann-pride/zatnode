@@ -1581,7 +1581,7 @@
   const MASA_MINUM = 60 * 60;
   const MASA_SENAMAN = 30 * 60;
   const HAD_AIR_MAKS = 2500;
-  const KUNCI_SIMPANAN = 'ai_health_assistant_kekal_v3';
+  const KUNCI_SIMPANAN = 'zatnode_v1';
 
   let bahasaAktif = 'bm';
   let watakAktif = 'female';
@@ -2275,6 +2275,7 @@
   }
 
   function muatKeadaan() {
+    localStorage.removeItem('ai_health_assistant_kekal_v3');
     const tersimpan = localStorage.getItem(KUNCI_SIMPANAN);
     if (tersimpan) {
       try {
@@ -2701,11 +2702,12 @@
   }
 
   setInterval(() => {
-    // Tunggu sehingga pengguna selesai memilih bahasa & watak sebelum pemasa mula berjalan
+    // Semak paparan sebenar overlay menggunakan getComputedStyle supaya pemasa berjalan selepas pilihan selesai
     const langOverlay = document.getElementById('languageOverlay');
     const charOverlay = document.getElementById('characterOverlay');
-    if ((langOverlay && langOverlay.style.display !== 'none') ||
-        (charOverlay && charOverlay.style.display !== 'none')) return;
+    const langTerbuka = langOverlay && window.getComputedStyle(langOverlay).display !== 'none';
+    const charTerbuka = charOverlay && window.getComputedStyle(charOverlay).display !== 'none';
+    if (langTerbuka || charTerbuka) return;
 
     const t = kamusTeks[bahasaAktif];
     const cfg = konfigurasiWatak[watakAktif] || konfigurasiWatak.female;
