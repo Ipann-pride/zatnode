@@ -241,7 +241,7 @@
       color: #500724;
     }
 
-    /* Modal Tetapan WiFi & Blynk Dinamik */
+    /* Modal Tetapan Pelayan & Kunci Akses */
     #settingsOverlay {
       position: fixed;
       inset: 0;
@@ -971,7 +971,7 @@
 </head>
 <body>
 
-<!-- Penapis SVG HD Sharpen (Menajamkan Gambar & Video Supaya Tidak Kabur) -->
+<!-- Penapis SVG HD Sharpen -->
 <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
   <defs>
     <filter id="hdSharpenFilter">
@@ -983,7 +983,7 @@
   </defs>
 </svg>
 
-<!-- Lapisan Latar Belakang Live Wallpaper (bg.mp4 untuk Female, bg2.mp4 untuk Male) -->
+<!-- Lapisan Latar Belakang Live Wallpaper -->
 <div id="bgAmbientFill" class="bg-ambient-fill"></div>
 <div class="bg-vertical-stage">
   <img id="bgImageMain" class="bg-hd-media" src="bg.jpg" alt="Background HD">
@@ -995,7 +995,6 @@
 <div class="bg-tint-overlay"></div>
 <canvas id="liveWallpaperCanvas"></canvas>
 
-<!-- Audio Muzik Latar (Letakkan fail bgm.mp3 dalam folder public/audio/) -->
 <audio id="bgMusic" src="audio/bgm.mp3" loop preload="auto"></audio>
 
 <div id="languageOverlay">
@@ -1027,22 +1026,22 @@
   </div>
 </div>
 
-<!-- Modal Tetapan Dinamik WiFi & Blynk (Tiada Sekatan dalam APK) -->
+<!-- Modal Tetapan Pelayan & Kunci Akses (Token Blynk Selamat di Server) -->
 <div id="settingsOverlay">
   <div class="settings-modal">
-    <h3 id="setModalTitle">⚙️ Tetapan WiFi & Blynk</h3>
-    <p id="setModalDesc" class="settings-desc">Tukar alamat IP WiFi pelayan PC, pautan Cloudflare Tunnel, atau token Blynk terus pada telefon tanpa bina semula APK.</p>
+    <h3 id="setModalTitle">⚙️ Tetapan Pelayan & Keselamatan</h3>
+    <p id="setModalDesc" class="settings-desc">Tetapkan alamat pelayan PC / Cloudflare Tunnel dan Kunci Akses Aplikasi. Semua token Blynk dan API key disimpan selamat di pelayan.</p>
 
     <div class="settings-field">
       <label id="lblSetServerUrl" for="inputSetServerUrl">Alamat Pelayan PC (IP WiFi / Cloudflare)</label>
-      <input type="text" id="inputSetServerUrl" placeholder="http://192.168.1.15:3000">
-      <div id="hintSetServerUrl" class="settings-hint">Contoh WiFi: http://192.168.1.15:3000 atau Cloudflare: https://xxxx.trycloudflare.com</div>
+      <input type="text" id="inputSetServerUrl" placeholder="https://xxxx.trycloudflare.com">
+      <div id="hintSetServerUrl" class="settings-hint">Disyorkan guna HTTPS Cloudflare Tunnel atau http://192.168.1.15:3000 (WiFi rumah).</div>
     </div>
 
     <div class="settings-field">
-      <label id="lblSetBlynkToken" for="inputSetBlynkToken">Blynk Auth Token (Pilihan / Bebas WiFi)</label>
-      <input type="text" id="inputSetBlynkToken" placeholder="Masukkan Auth Token Blynk (kosongkan jika guna pelayan PC)">
-      <div id="hintSetBlynkToken" class="settings-hint">Jika diisi, status Blynk & ESP32 terus disemak melalui Blynk Cloud walaupun di luar WiFi rumah.</div>
+      <label id="lblSetAppKey" for="inputSetAppKey">Kunci Akses Pelayan (APP_ACCESS_KEY)</label>
+      <input type="password" id="inputSetAppKey" placeholder="Masukkan kunci akses dari .env pelayan">
+      <div id="hintSetAppKey" class="settings-hint">Melindungi AI & ESP32 anda daripada akses tanpa kebenaran.</div>
     </div>
 
     <div id="settingsTestBox" class="settings-test-box"></div>
@@ -1065,7 +1064,7 @@
         <button class="btn-top-ai" onclick="fokusKotakAI()">🤖 AI</button>
         <button id="btnSwitchChar" class="btn-switch-char" onclick="bukaPilihanWatak()" title="Tukar Watak Male/Female">👩</button>
         <button class="btn-switch-lang" onclick="tukarBahasa()">🌐 BM/BI</button>
-        <button class="btn-settings-top" onclick="bukaTetapan()" title="Tetapan WiFi & Blynk">⚙️</button>
+        <button class="btn-settings-top" onclick="bukaTetapan()" title="Tetapan Pelayan & Keselamatan">⚙️</button>
       </div>
     </div>
 
@@ -1091,7 +1090,7 @@
     </div>
   </div>
 
-  <!-- Borang Input Awal (Susunan Menegak) -->
+  <!-- Borang Input Awal -->
   <div id="borangData" class="form-vertical-stack">
     <div class="form-group">
       <label id="lblUmur">1. Umur (tahun)</label>
@@ -1125,9 +1124,8 @@
     <button id="btnKira" class="btn-primary" onclick="kiraKalori()">SAHKAN & KIRA</button>
   </div>
 
-  <!-- Paparan Keputusan Utama (Susunan Menegak) -->
+  <!-- Paparan Keputusan Utama -->
   <div id="paparanKeputusan" class="hidden">
-    <!-- 4 Kad Metrik (2x2) -->
     <div class="result-grid">
       <div class="stat-box">
         <div class="stat-title" id="titleBmr">BMR</div>
@@ -1147,9 +1145,7 @@
       </div>
     </div>
 
-    <!-- Bahagian Menegak 1 Lajur -->
     <div class="workspace-vertical">
-      <!-- Tambah Kalori Makanan -->
       <div class="panel-card">
         <label id="lblTambahKalori" style="font-weight:bold; color:#38bdf8; font-size:0.92rem; margin-bottom:10px;">🍱 Tambah Kalori Makanan</label>
         <input type="number" id="inputKalori" placeholder="Masukkan nilai kcal secara manual...">
@@ -1160,7 +1156,6 @@
         <div id="aiStatus" class="ai-status"></div>
       </div>
 
-      <!-- Minum Air -->
       <div class="water-section">
         <div class="water-header">
           <span class="water-title" id="titleAir">💧 MINUM AIR (MAKS 2500 ML)</span>
@@ -1190,13 +1185,11 @@
       </div>
     </div>
 
-    <!-- Butang Reset -->
     <div class="reset-wrapper">
       <button id="btnReset" class="btn-reset" onclick="resetSistem()"># RESET SISTEM</button>
     </div>
   </div>
 
-  <!-- Pautan Navigasi Halaman untuk Pengindeksan Google Sitelinks -->
   <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.2); display: flex; justify-content: center; gap: 14px; font-size: 0.78rem;">
     <a href="/ciri.html" style="color: #38bdf8; text-decoration: none;">Ciri ZatNode AI</a>
     <span style="color: #475569;">•</span>
@@ -1204,9 +1197,7 @@
   </div>
 </div>
 
-<!-- =========================================================
-     WATAK KIRI TENGAH (KATA KESIHATAN & PENGINGAT TIMER)
-     ========================================================= -->
+<!-- WATAK KIRI TENGAH -->
 <div class="health-coach-wrapper">
   <button type="button" id="btnHealthCoach" class="btn-health-coach" onclick="sebutKataKesihatan()" title="Tekan untuk dengar kata-kata kesihatan">
     <img id="imgHealthCoach" src="character2.png" alt="Pembantu Kesihatan" style="width: 100%; height: 100%; object-fit: contain;">
@@ -1218,9 +1209,7 @@
   </div>
 </div>
 
-<!-- =========================================================
-     TETINGKAP POP-UP SOAL JAWAB AI (MUNCUL BILA TEKAN WATAK KANAN)
-     ========================================================= -->
+<!-- TETINGKAP POP-UP SOAL JAWAB AI -->
 <div class="ai-chat-section" id="aiAssistantCard">
   <div class="ai-chat-header">
     <span class="ai-chat-title" id="titleAiChat">🤖 TANYA AI KESIHATAN</span>
@@ -1251,11 +1240,14 @@
 
 <script>
   /* =========================================================
-     TETAPAN DINAMIK WIFI & BLYNK (TIDAK TERKUNCI DALAM APK)
+     TETAPAN PELAYAN & KUNCI AKSES (TIADA TOKEN BLYNK DI BROWSER)
      ========================================================= */
   const ALAMAT_PELAYAN_APK_LALAI = "http://192.168.1.15:3000";
   const KUNCI_SERVER_DINAMIK = "ai_health_server_url_v1";
-  const KUNCI_BLYNK_DINAMIK = "ai_health_blynk_token_v1";
+  const KUNCI_APP_KEY_DINAMIK = "ai_health_app_key_v1";
+
+  // Padam sebarang token Blynk lama yang pernah tersimpan di browser
+  localStorage.removeItem("ai_health_blynk_token_v1");
 
   const adalahNativeAPK = Boolean(
     window.Capacitor &&
@@ -1269,13 +1261,22 @@
     return adalahNativeAPK ? ALAMAT_PELAYAN_APK_LALAI.replace(/\/$/, '') : '';
   }
 
-  function getBlynkToken() {
-    return (localStorage.getItem(KUNCI_BLYNK_DINAMIK) || '').trim();
+  function getAppAccessKey() {
+    return (localStorage.getItem(KUNCI_APP_KEY_DINAMIK) || '').trim();
+  }
+
+  function getAuthHeaders(extra = {}) {
+    const headers = { ...extra };
+    const appKey = getAppAccessKey();
+    if (appKey) {
+      headers['x-app-key'] = appKey;
+    }
+    return headers;
   }
 
   function bukaTetapan() {
     document.getElementById('inputSetServerUrl').value = getPelayanUrl() || ALAMAT_PELAYAN_APK_LALAI;
-    document.getElementById('inputSetBlynkToken').value = getBlynkToken();
+    document.getElementById('inputSetAppKey').value = getAppAccessKey();
     document.getElementById('settingsTestBox').style.display = 'none';
     document.getElementById('settingsOverlay').style.display = 'flex';
   }
@@ -1286,7 +1287,7 @@
 
   function simpanTetapan() {
     const urlBaru = document.getElementById('inputSetServerUrl').value.trim().replace(/\/$/, '');
-    const tokenBaru = document.getElementById('inputSetBlynkToken').value.trim();
+    const keyBaru = document.getElementById('inputSetAppKey').value.trim();
 
     if (urlBaru) {
       localStorage.setItem(KUNCI_SERVER_DINAMIK, urlBaru);
@@ -1294,79 +1295,69 @@
       localStorage.removeItem(KUNCI_SERVER_DINAMIK);
     }
 
-    if (tokenBaru) {
-      localStorage.setItem(KUNCI_BLYNK_DINAMIK, tokenBaru);
+    if (keyBaru) {
+      localStorage.setItem(KUNCI_APP_KEY_DINAMIK, keyBaru);
     } else {
-      localStorage.removeItem(KUNCI_BLYNK_DINAMIK);
+      localStorage.removeItem(KUNCI_APP_KEY_DINAMIK);
     }
 
     tutupTetapan();
     segerakESP32();
   }
 
+  // Selamat daripada XSS (guna textContent, bukan innerHTML)
   async function ujiTetapan() {
     const box = document.getElementById('settingsTestBox');
     const urlUji = document.getElementById('inputSetServerUrl').value.trim().replace(/\/$/, '');
-    const tokenUji = document.getElementById('inputSetBlynkToken').value.trim();
+    const keyUji = document.getElementById('inputSetAppKey').value.trim();
     const isBm = bahasaAktif === 'bm';
 
     box.style.display = 'block';
-    box.innerHTML = isBm ? '⏳ Sedang menguji sambungan...' : '⏳ Testing connection...';
+    box.textContent = isBm ? '⏳ Sedang menguji sambungan...' : '⏳ Testing connection...';
 
     const keputusan = [];
+    const sasaranUrl = urlUji || '';
 
-    if (urlUji) {
-      try {
-        const res = await fetch(`${urlUji}/api/data-esp32`, { signal: AbortSignal.timeout(4000) });
-        if (res.ok) {
-          keputusan.push(isBm
-            ? `✅ <b>Pelayan PC:</b> Berjaya dihubungi (${urlUji})`
-            : `✅ <b>PC Server:</b> Connected (${urlUji})`);
-        } else {
-          keputusan.push(isBm
-            ? `⚠️ <b>Pelayan PC:</b> Respons status ${res.status}`
-            : `⚠️ <b>PC Server:</b> Response status ${res.status}`);
-        }
-      } catch (e) {
-        keputusan.push(isBm
-          ? `❌ <b>Pelayan PC:</b> Gagal hubungi ${urlUji}`
-          : `❌ <b>PC Server:</b> Cannot reach ${urlUji}`);
-      }
-    }
+    try {
+      const headers = keyUji ? { 'x-app-key': keyUji } : {};
+      const res = await fetch(`${sasaranUrl}/api/data-esp32`, {
+        headers,
+        signal: AbortSignal.timeout(4000)
+      });
 
-    if (tokenUji) {
-      try {
-        const resBlynk = await fetch(`https://blynk.cloud/external/api/isHardwareConnected?token=${encodeURIComponent(tokenUji)}`, { signal: AbortSignal.timeout(4000) });
-        const statusTxt = (await resBlynk.text()).trim();
-        if (statusTxt === 'true') {
-          keputusan.push(isBm
-            ? '✅ <b>Blynk Cloud:</b> Token sah & ESP32 sedang Online!'
-            : '✅ <b>Blynk Cloud:</b> Valid token & ESP32 is Online!');
-        } else if (statusTxt === 'false') {
-          keputusan.push(isBm
-            ? '⚠️ <b>Blynk Cloud:</b> Token sah, tetapi ESP32 belum bersambung.'
-            : '⚠️ <b>Blynk Cloud:</b> Valid token, but ESP32 is offline.');
-        } else {
-          keputusan.push(isBm
-            ? `❌ <b>Blynk Cloud:</b> Token tidak sah (${statusTxt}).`
-            : `❌ <b>Blynk Cloud:</b> Invalid token (${statusTxt}).`);
-        }
-      } catch (e) {
+      if (res.ok) {
+        const d = await res.json();
         keputusan.push(isBm
-          ? '❌ <b>Blynk Cloud:</b> Tiada sambungan internet.'
-          : '❌ <b>Blynk Cloud:</b> No internet connection.');
+          ? `✅ Pelayan PC: Berjaya dihubungi (${sasaranUrl || 'Lokal'})`
+          : `✅ PC Server: Connected (${sasaranUrl || 'Local'})`);
+        keputusan.push(d.blynkOnline
+          ? (isBm ? '✅ Blynk Server: Token sah & aktif di pelayan.' : '✅ Blynk Server: Valid token active on server.')
+          : (isBm ? '⚠️ Blynk Server: Token belum ditetapkan di .env pelayan.' : '⚠️ Blynk Server: Token not set in server .env.'));
+      } else if (res.status === 401) {
+        keputusan.push(isBm
+          ? '❌ Akses Ditolak (401): Kunci Akses Pelayan salah atau belum diisi.'
+          : '❌ Access Denied (401): Server Access Key is incorrect or missing.');
+      } else {
+        keputusan.push(isBm
+          ? `⚠️ Pelayan PC: Respons status ${res.status}`
+          : `⚠️ PC Server: Response status ${res.status}`);
       }
-    } else {
+    } catch (e) {
       keputusan.push(isBm
-        ? 'ℹ️ <b>Blynk:</b> Tiada token dimasukkan (guna sambungan pelayan PC).'
-        : 'ℹ️ <b>Blynk:</b> No token entered (using PC server connection).');
+        ? `❌ Pelayan PC: Gagal hubungi ${sasaranUrl || 'pelayan'}`
+        : `❌ PC Server: Cannot reach ${sasaranUrl || 'server'}`);
     }
 
-    box.innerHTML = keputusan.join('<br>');
+    box.textContent = '';
+    keputusan.forEach((baris) => {
+      const div = document.createElement('div');
+      div.textContent = baris;
+      box.appendChild(div);
+    });
   }
 
   /* =========================================================
-     AUTO-SEMAK VIDEO (bg.mp4 / bg2.mp4) ATAU GAMBAR HD (bg.jpg / bg2.jpg)
+     AUTO-SEMAK VIDEO (bg.mp4 / bg2.mp4) ATAU GAMBAR HD
      ========================================================= */
   (function daftarPendengarMediaLatar() {
     const videoEl = document.getElementById('bgVideoLayer');
@@ -1390,7 +1381,6 @@
     videoEl.addEventListener('error', tunjukGambar);
     if (sourceEl) sourceEl.addEventListener('error', tunjukGambar);
 
-    // Semak terus jika video sudah siap dimuatkan sebelum skrip dijalankan
     if (videoEl.readyState >= 2) {
       tunjukVideo();
     }
@@ -1413,10 +1403,10 @@
     });
 
     const paletBokeh = [
-      [253, 224, 71],  // Emas hangat
-      [251, 146, 60],  // Oren senja lembut
-      [96, 165, 250],  // Biru langit lembut
-      [244, 114, 182]  // Merah jambu pastel
+      [253, 224, 71],
+      [251, 146, 60],
+      [96, 165, 250],
+      [244, 114, 182]
     ];
 
     const senaraiBokeh = Array.from({ length: 14 }, () => {
@@ -1610,7 +1600,7 @@
   mobilenet.load().then(model => { modelAI = model; });
 
   /* =========================================================
-     KONFIGURASI WATAK MALE & FEMALE (GAMBAR, VIDEO BG, AUDIO & DIALOG)
+     KONFIGURASI WATAK MALE & FEMALE
      ========================================================= */
   const SVG_MALE_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
@@ -1760,12 +1750,12 @@
       espOn: "🟢 ESP32: Bersambung",
       blynkOn: "🟢 Blynk: Online",
       blynkOff: "⚪ Blynk: Offline",
-      setModalTitle: "⚙️ Tetapan WiFi & Blynk",
-      setModalDesc: "Tukar alamat IP WiFi pelayan PC, pautan Cloudflare Tunnel, atau token Blynk terus pada telefon tanpa bina semula APK.",
+      setModalTitle: "⚙️ Tetapan Pelayan & Keselamatan",
+      setModalDesc: "Tetapkan alamat pelayan PC / Cloudflare Tunnel dan Kunci Akses Aplikasi. Semua token Blynk dan API key disimpan selamat di pelayan.",
       lblSetServerUrl: "Alamat Pelayan PC (IP WiFi / Cloudflare)",
-      hintSetServerUrl: "Contoh WiFi: http://192.168.1.15:3000 atau Cloudflare: https://xxxx.trycloudflare.com",
-      lblSetBlynkToken: "Blynk Auth Token (Pilihan / Bebas WiFi)",
-      hintSetBlynkToken: "Jika diisi, status Blynk & ESP32 terus disemak melalui Blynk Cloud walaupun di luar WiFi rumah.",
+      hintSetServerUrl: "Disyorkan guna HTTPS Cloudflare Tunnel atau http://192.168.1.15:3000 (WiFi rumah).",
+      lblSetAppKey: "Kunci Akses Pelayan (APP_ACCESS_KEY)",
+      hintSetAppKey: "Melindungi AI & ESP32 anda daripada akses tanpa kebenaran.",
       btnSetTest: "Uji",
       btnSetCancel: "Batal",
       btnSetSave: "Simpan",
@@ -1863,12 +1853,12 @@
       espOn: "🟢 ESP32: Connected",
       blynkOn: "🟢 Blynk: Online",
       blynkOff: "⚪ Blynk: Offline",
-      setModalTitle: "⚙️ WiFi & Blynk Settings",
-      setModalDesc: "Change PC server WiFi IP, Cloudflare Tunnel URL, or Blynk token directly on your phone without rebuilding the APK.",
+      setModalTitle: "⚙️ Server & Security Settings",
+      setModalDesc: "Set your PC server / Cloudflare Tunnel address and App Access Key. All Blynk tokens and API keys stay safely on the server.",
       lblSetServerUrl: "PC Server Address (WiFi IP / Cloudflare)",
-      hintSetServerUrl: "WiFi example: http://192.168.1.15:3000 or Cloudflare: https://xxxx.trycloudflare.com",
-      lblSetBlynkToken: "Blynk Auth Token (Optional / Any Network)",
-      hintSetBlynkToken: "If entered, Blynk & ESP32 status are checked directly via Blynk Cloud even outside home WiFi.",
+      hintSetServerUrl: "Recommended: HTTPS Cloudflare Tunnel or http://192.168.1.15:3000 (home WiFi).",
+      lblSetAppKey: "Server Access Key (APP_ACCESS_KEY)",
+      hintSetAppKey: "Protects your AI & ESP32 from unauthorized access.",
       btnSetTest: "Test",
       btnSetCancel: "Cancel",
       btnSetSave: "Save",
@@ -1958,9 +1948,6 @@
     }
   };
 
-  /* =========================================================
-     SUARA TEXT-TO-SPEECH (SANDARAN AUTOMATIK JIKA TIADA FAIL MP3)
-     ========================================================= */
   function sebutDenganTTS(teks) {
     try {
       if (!('speechSynthesis' in window)) return;
@@ -2009,9 +1996,6 @@
     }
   }
 
-  /* =========================================================
-     FUNGSI WATAK KIRI & POP-UP AI (FAIL AUDIO + SANDARAN TTS)
-     ========================================================= */
   function watakKiriBercakap(teksPaparan, adalahAmaran = false, failAudio = "") {
     const bubble = document.getElementById('coachSpeechBubble');
     const textEl = document.getElementById('coachSpeechText');
@@ -2044,7 +2028,6 @@
 
       const cubaMainAudio = () => {
         if (indeksFormat >= senaraiFormat.length) {
-          // Jika fail rakaman tiada dalam public/audio/, sebut menggunakan suara TTS secara automatik
           sebutDenganTTS(teksPaparan);
           return;
         }
@@ -2072,7 +2055,6 @@
         };
 
         audio.play().catch(() => {
-          // Jika autoplay audio disekat pelayar/APK, guna suara TTS sebagai sandaran
           sebutDenganTTS(teksPaparan);
         });
       };
@@ -2191,8 +2173,8 @@
     document.getElementById('setModalDesc').innerText = t.setModalDesc;
     document.getElementById('lblSetServerUrl').innerText = t.lblSetServerUrl;
     document.getElementById('hintSetServerUrl').innerText = t.hintSetServerUrl;
-    document.getElementById('lblSetBlynkToken').innerText = t.lblSetBlynkToken;
-    document.getElementById('hintSetBlynkToken').innerText = t.hintSetBlynkToken;
+    document.getElementById('lblSetAppKey').innerText = t.lblSetAppKey;
+    document.getElementById('hintSetAppKey').innerText = t.hintSetAppKey;
     document.getElementById('btnSetTest').innerText = t.btnSetTest;
     document.getElementById('btnSetCancel').innerText = t.btnSetCancel;
     document.getElementById('btnSetSave').innerText = t.btnSetSave;
@@ -2314,29 +2296,13 @@
     terapkanWatak();
   }
 
+  // Semua kemaskini Blynk diuruskan secara selamat di server.js
   async function hantarKePelayan() {
     kunciTindihHingga = Date.now() + 6000;
-    const tokenBlynk = getBlynkToken();
-
-    if (tokenBlynk) {
-      const pasanganPin = [
-        ['V0', bmr],
-        ['V1', keperluanKalori],
-        ['V2', kaloriDiambil],
-        ['V3', bakiKalori],
-        ['V4', airDiambil]
-      ];
-      Promise.all(
-        pasanganPin.map(([pin, nilai]) =>
-          fetch(`https://blynk.cloud/external/api/update?token=${encodeURIComponent(tokenBlynk)}&${pin}=${encodeURIComponent(nilai)}`).catch(() => {})
-        )
-      );
-    }
-
     try {
       await fetch(`${getPelayanUrl()}/api/kemaskini-web`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           bmr: bmr,
           keperluan: keperluanKalori,
@@ -2344,8 +2310,7 @@
           baki: bakiKalori,
           air: airDiambil,
           bahasa: bahasaAktif,
-          watak: watakAktif,
-          blynkToken: tokenBlynk
+          watak: watakAktif
         })
       });
     } catch (e) {}
@@ -2627,21 +2592,12 @@
 
     laksanaResetPaparan(false);
     kunciTindihHingga = Date.now() + 6000;
-    const tokenBlynk = getBlynkToken();
-
-    if (tokenBlynk) {
-      Promise.all(
-        ['V0', 'V1', 'V2', 'V3', 'V4'].map((pin) =>
-          fetch(`https://blynk.cloud/external/api/update?token=${encodeURIComponent(tokenBlynk)}&${pin}=0`).catch(() => {})
-        )
-      );
-    }
 
     try {
       await fetch(`${getPelayanUrl()}/api/reset`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ blynkToken: tokenBlynk })
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({})
       });
     } catch (e) {}
   }
@@ -2680,7 +2636,6 @@
     bunyiPenggeraKuat();
 
     if (ucapanDialog) {
-      // Hantar mesej peringatan AI ke dalam kotak Chat AI supaya jelas kelihatan
       const chatBox = document.getElementById('aiChatBox');
       if (chatBox) {
         const msgEl = document.createElement('div');
@@ -2702,7 +2657,6 @@
   }
 
   setInterval(() => {
-    // Semak paparan sebenar overlay menggunakan getComputedStyle supaya pemasa berjalan selepas pilihan selesai
     const langOverlay = document.getElementById('languageOverlay');
     const charOverlay = document.getElementById('characterOverlay');
     const langTerbuka = langOverlay && window.getComputedStyle(langOverlay).display !== 'none';
@@ -2731,54 +2685,22 @@
     simpanKeadaan();
   }, 1000);
 
-  async function semakBlynkTerus() {
-    const token = getBlynkToken();
-    if (!token) return false;
-    try {
-      const res = await fetch(`https://blynk.cloud/external/api/isHardwareConnected?token=${encodeURIComponent(token)}`);
-      const statusTxt = (await res.text()).trim();
-      blynkOnline = (statusTxt === 'true' || statusTxt === 'false');
-      if (statusTxt === 'true') espOnline = true;
-      kemaskiniLencanaStatus();
-
-      // Semak jika ESP32 telah menetapkan semula V0 & V1 kepada 0 di Blynk Cloud
-      if (sudahDikira && Date.now() > kunciTindihHingga && (statusTxt === 'true' || statusTxt === 'false')) {
-        const [rV0, rV1] = await Promise.all([
-          fetch(`https://blynk.cloud/external/api/get?token=${encodeURIComponent(token)}&V0`),
-          fetch(`https://blynk.cloud/external/api/get?token=${encodeURIComponent(token)}&V1`)
-        ]);
-        if (rV0.ok && rV1.ok) {
-          const v0Val = Number((await rV0.text()).trim());
-          const v1Val = Number((await rV1.text()).trim());
-          if (v0Val === 0 && v1Val === 0) {
-            laksanaResetPaparan(true);
-          }
-        }
-      }
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
   async function segerakESP32() {
-    const adaTokenBlynk = Boolean(getBlynkToken());
-    if (adaTokenBlynk) {
-      await semakBlynkTerus();
-    }
-
     try {
-      const res = await fetch(`${getPelayanUrl()}/api/data-esp32`);
-      const d = await res.json();
+      const res = await fetch(`${getPelayanUrl()}/api/data-esp32`, {
+        headers: getAuthHeaders()
+      });
 
-      if (!adaTokenBlynk) {
-        blynkOnline = Boolean(d.blynkOnline);
-      }
-      if (d.masaKemaskini && (Date.now() - d.masaKemaskini < 10000)) {
-        espOnline = true;
-      } else if (!adaTokenBlynk) {
+      if (!res.ok) {
         espOnline = false;
+        blynkOnline = false;
+        kemaskiniLencanaStatus();
+        return;
       }
+
+      const d = await res.json();
+      blynkOnline = Boolean(d.blynkOnline);
+      espOnline = Boolean(d.masaKemaskini && (Date.now() - d.masaKemaskini < 10000));
       kemaskiniLencanaStatus();
 
       if (d.amaran && d.amaran !== amaranTerakhirEsp) {
@@ -2831,11 +2753,9 @@
         }
       }
     } catch (e) {
-      if (!adaTokenBlynk) {
-        espOnline = false;
-        blynkOnline = false;
-        kemaskiniLencanaStatus();
-      }
+      espOnline = false;
+      blynkOnline = false;
+      kemaskiniLencanaStatus();
     }
   }
 
@@ -2861,7 +2781,7 @@
     try {
       const res = await fetch(`${getPelayanUrl()}/api/tanya-ai`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           soalan,
           bahasa: bahasaAktif,
@@ -2878,6 +2798,14 @@
           sejarah: sejarahChatAI
         })
       });
+
+      if (res.status === 401) {
+        botMsg.innerText = bahasaAktif === 'bm'
+          ? '🔒 Akses ditolak: Tekan ikon ⚙️ di atas dan masukkan Kunci Akses Pelayan (APP_ACCESS_KEY).'
+          : '🔒 Access denied: Tap ⚙️ above and enter your Server Access Key (APP_ACCESS_KEY).';
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return;
+      }
 
       const data = await res.json();
       botMsg.innerText = data.jawapan;

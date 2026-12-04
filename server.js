@@ -17,11 +17,16 @@ if (fs.existsSync(envPath)) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Kebenaran CORS penuh supaya APK Android (localhost / IP WiFi / Cloudflare) boleh kawal pelayan & ESP32
+const BLYNK_TOKEN = (process.env.BLYNK_TOKEN || '').trim();
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const APP_ACCESS_KEY = (process.env.APP_ACCESS_KEY || '').trim();
+const ESP32_SECRET_KEY = (process.env.ESP32_SECRET_KEY || '').trim();
+
+// Kebenaran CORS untuk APK Android, IP WiFi & Cloudflare Tunnel
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-app-key, x-esp-key');
   res.header('Access-Control-Allow-Private-Network', 'true');
   if (req.method === 'OPTIONS') {
     return res.sendStatus(200);
@@ -29,14 +34,56 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-const BLYNK_TOKEN = (process.env.BLYNK_TOKEN || '').trim();
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+// Middleware 1: Lindungi endpoint aplikasi web / APK
+function sahkanAksesAplikasi(req, res, next) {
+  if (!APP_ACCESS_KEY) return next();
+  const kunciDiterima = String(req.headers['x-app-key'] || '').trim();
+  if (kunciDiterima !== APP_ACCESS_KEY) {
+    return res.status(401).json({
+      ok: false,
+      error: 'Akses ditolak: Kunci Akses Aplikasi tidak sah.'
+    });
+  }
+  next();
+}
 
-let tokenBlynkAktif = BLYNK_TOKEN;
+// Middleware 2: Lindungi endpoint komunikasi perkakasan ESP32
+function sahkanESP32(req, res, next) {
+  if (!ESP32_SECRET_KEY) return next();
+  const kunciEsp = String(req.headers['x-esp-key'] || '').trim();
+  if (kunciEsp !== ESP32_SECRET_KEY) {
+    return res.status(401).json({
+      ok: false,
+      error: 'Akses ditolak: Kunci ESP32 tidak sah.'
+    });
+  }
+  next();
+}
+
+// Middleware 3: Had kadar (Rate Limiter) untuk mengelakkan kuota Gemini API dihabiskan
+const rekodHadAi = new Map();
+function hadKadarAI(req, res, next) {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const sekarang = Date.now();
+  const tetingkapMs = 60 * 1000;
+  const maksPermintaan = 15;
+
+  const senaraiMasa = (rekodHadAi.get(ip) || []).filter((t) => sekarang - t < tetingkapMs);
+  if (senaraiMasa.length >= maksPermintaan) {
+    return res.status(429).json({
+      ok: false,
+      jawapan: '⚠️ Terlalu banyak soalan dalam masa seminit. Sila tunggu sebentar.'
+    });
+  }
+  senaraiMasa.push(sekarang);
+  rekodHadAi.set(ip, senaraiMasa);
+  next();
+}
+
 let waktuKunciWeb = 0;
 let masaSemakBlynkTerakhir = 0;
 
@@ -53,11 +100,11 @@ let state = {
   perluSyncKeEsp: false
 };
 
-async function hantarKeBlynk(pin, nilai, tokenKhas) {
-  const token = (tokenKhas && String(tokenKhas).trim()) || tokenBlynkAktif;
-  if (!token) return;
+// Hanya guna BLYNK_TOKEN daripada .env (tidak boleh diubah dari luar)
+async function hantarKeBlynk(pin, nilai) {
+  if (!BLYNK_TOKEN) return;
   try {
-    const url = `https://blynk.cloud/external/api/update?token=${encodeURIComponent(token)}&${pin}=${encodeURIComponent(nilai)}`;
+    const url = `https://blynk.cloud/external/api/update?token=${encodeURIComponent(BLYNK_TOKEN)}&${pin}=${encodeURIComponent(nilai)}`;
     const res = await fetch(url);
     if (!res.ok) {
       const teks = await res.text();
@@ -68,15 +115,14 @@ async function hantarKeBlynk(pin, nilai, tokenKhas) {
   }
 }
 
-// Semak terus Blynk Cloud supaya apabila ESP32 reset di Blynk, localhost:3000 & APK turut ter-reset
 async function semakBlynkDariServer() {
-  if (!tokenBlynkAktif) return;
+  if (!BLYNK_TOKEN) return;
   if (Date.now() < waktuKunciWeb) return;
   if (Date.now() - masaSemakBlynkTerakhir < 2500) return;
   masaSemakBlynkTerakhir = Date.now();
 
   try {
-    const base = `https://blynk.cloud/external/api/get?token=${encodeURIComponent(tokenBlynkAktif)}`;
+    const base = `https://blynk.cloud/external/api/get?token=${encodeURIComponent(BLYNK_TOKEN)}`;
     const [r0, r1, r2, r3, r4] = await Promise.all([
       fetch(`${base}&V0`, { signal: AbortSignal.timeout(3500) }),
       fetch(`${base}&V1`, { signal: AbortSignal.timeout(3500) }),
@@ -95,7 +141,6 @@ async function semakBlynkDariServer() {
 
     if (Number.isNaN(v0) || Number.isNaN(v1)) return;
 
-    // Jika Blynk telah di-reset kepada 0 oleh ESP32, kosongkan state pelayan
     if (v0 === 0 && v1 === 0 && state.bmr > 0) {
       console.log('🔄 Reset dikesan daripada Blynk Cloud / ESP32!');
       state.bmr = 0;
@@ -108,7 +153,6 @@ async function semakBlynkDariServer() {
       return;
     }
 
-    // Segerakkan data dari Blynk ke pelayan jika ESP32 tidak dapat menghubungi IP laptop terus
     const espLokalAktif = Boolean(state.masaKemaskini && (Date.now() - state.masaKemaskini < 10000));
     if (!espLokalAktif && v0 > 0) {
       state.bmr = v0;
@@ -126,7 +170,6 @@ function tunggu(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Gunakan model Lite sebagai pilihan utama (kuota harian lebih besar & balasan lebih pantas)
 async function panggilGeminiDenganSandaran(arahanSistem, contents) {
   const senaraiPercubaan = [
     { model: 'gemini-flash-lite-latest', jedaMs: 0, hadMasaMs: 7000 },
@@ -179,8 +222,8 @@ async function panggilGeminiDenganSandaran(arahanSistem, contents) {
   return { ok: false, data: ralatTerakhir };
 }
 
-// 1. Endpoint Chatbot AI Generatif
-app.post('/api/tanya-ai', async (req, res) => {
+// 1. Endpoint Chatbot AI Generatif (Dilindungi x-app-key & rate limit)
+app.post('/api/tanya-ai', sahkanAksesAplikasi, hadKadarAI, async (req, res) => {
   const { soalan, bahasa, konteks, sejarah } = req.body;
   const isBM = bahasa !== 'bi';
 
@@ -192,8 +235,8 @@ app.post('/api/tanya-ai', async (req, res) => {
     return res.json({
       ok: true,
       jawapan: isBM
-        ? '⚠️ Kunci API AI (GEMINI_API_KEY) belum ditetapkan.'
-        : '⚠️ AI API Key (GEMINI_API_KEY) is not set.'
+        ? '⚠️ Kunci API AI (GEMINI_API_KEY) belum ditetapkan di pelayan.'
+        : '⚠️ AI API Key (GEMINI_API_KEY) is not set on the server.'
     });
   }
 
@@ -294,14 +337,14 @@ Reference these metrics whenever the user asks about their status, remaining cal
   }
 });
 
-// 2. Dipanggil oleh index.html / APK setiap 2 saat untuk semak status & segerakkan data ESP32
-app.get('/api/data-esp32', async (req, res) => {
+// 2. Dipanggil oleh index.html / APK setiap 2 saat (Dilindungi x-app-key)
+app.get('/api/data-esp32', sahkanAksesAplikasi, async (req, res) => {
   await semakBlynkDariServer();
   const espAktif = Boolean(state.masaKemaskini && (Date.now() - state.masaKemaskini < 10000));
 
   return res.json({
     aksesLokal: true,
-    blynkOnline: Boolean(tokenBlynkAktif) || espAktif,
+    blynkOnline: Boolean(BLYNK_TOKEN) || espAktif,
     masaKemaskini: state.masaKemaskini,
     perluSyncKeEsp: state.perluSyncKeEsp,
     bmr: state.bmr,
@@ -313,8 +356,8 @@ app.get('/api/data-esp32', async (req, res) => {
   });
 });
 
-// 3. Dipanggil oleh ESP32-S3 setiap 2 saat & sejurus selepas kira BMR / tambah kalori / tambah air / reset
-app.post('/api/data-esp32', (req, res) => {
+// 3. Dipanggil oleh perkakasan ESP32-S3 (Dilindungi x-esp-key)
+app.post('/api/data-esp32', sahkanESP32, (req, res) => {
   const { bmr, keperluan, diambil, baki, air, amaran, versiDiterima, reset } = req.body;
   const espSudahAktif = Boolean(state.masaKemaskini && (Date.now() - state.masaKemaskini < 15000));
   state.masaKemaskini = Date.now();
@@ -323,7 +366,6 @@ app.post('/api/data-esp32', (req, res) => {
     state.amaran = String(amaran).trim();
   }
 
-  // Kesan reset daripada ESP32 DAHULU sebelum semak versiDiterima
   const espBaruReset = Boolean(reset) || (Number(bmr) === 0 && Number(keperluan) === 0 && state.bmr > 0 && espSudahAktif);
   if (espBaruReset) {
     console.log('🔄 Reset dikesan daripada ESP32!');
@@ -364,13 +406,10 @@ app.post('/api/data-esp32', (req, res) => {
   return res.json({ status: 'OK' });
 });
 
-// 4. Dipanggil oleh index.html / APK apabila pengguna kira BMR, tambah kalori, atau tambah air
-app.post('/api/kemaskini-web', async (req, res) => {
-  const { bmr, keperluan, diambil, baki, air, bahasa, blynkToken } = req.body;
+// 4. Kemaskini data dari Web / APK ke Server & Blynk (Dilindungi x-app-key)
+app.post('/api/kemaskini-web', sahkanAksesAplikasi, async (req, res) => {
+  const { bmr, keperluan, diambil, baki, air, bahasa } = req.body;
 
-  if (blynkToken && String(blynkToken).trim()) {
-    tokenBlynkAktif = String(blynkToken).trim();
-  }
   waktuKunciWeb = Date.now() + 8000;
 
   if (bmr !== undefined) state.bmr = Number(bmr) || 0;
@@ -383,22 +422,19 @@ app.post('/api/kemaskini-web', async (req, res) => {
   state.versiWeb += 1;
   state.perluSyncKeEsp = true;
 
-  await hantarKeBlynk('V0', state.bmr, tokenBlynkAktif);
-  await hantarKeBlynk('V1', state.keperluan, tokenBlynkAktif);
-  await hantarKeBlynk('V2', state.diambil, tokenBlynkAktif);
-  await hantarKeBlynk('V3', state.baki, tokenBlynkAktif);
-  await hantarKeBlynk('V4', state.air, tokenBlynkAktif);
+  await Promise.all([
+    hantarKeBlynk('V0', state.bmr),
+    hantarKeBlynk('V1', state.keperluan),
+    hantarKeBlynk('V2', state.diambil),
+    hantarKeBlynk('V3', state.baki),
+    hantarKeBlynk('V4', state.air)
+  ]);
 
   return res.json({ ok: true });
 });
 
-// 5. Dipanggil oleh index.html / APK apabila butang '# RESET SISTEM' ditekan
-app.post('/api/reset', async (req, res) => {
-  const { blynkToken } = req.body || {};
-
-  if (blynkToken && String(blynkToken).trim()) {
-    tokenBlynkAktif = String(blynkToken).trim();
-  }
+// 5. Reset sistem dari Web / APK (Dilindungi x-app-key)
+app.post('/api/reset', sahkanAksesAplikasi, async (req, res) => {
   waktuKunciWeb = Date.now() + 8000;
 
   state.bmr = 0;
@@ -410,11 +446,13 @@ app.post('/api/reset', async (req, res) => {
   state.versiWeb += 1;
   state.perluSyncKeEsp = true;
 
-  await hantarKeBlynk('V0', 0, tokenBlynkAktif);
-  await hantarKeBlynk('V1', 0, tokenBlynkAktif);
-  await hantarKeBlynk('V2', 0, tokenBlynkAktif);
-  await hantarKeBlynk('V3', 0, tokenBlynkAktif);
-  await hantarKeBlynk('V4', 0, tokenBlynkAktif);
+  await Promise.all([
+    hantarKeBlynk('V0', 0),
+    hantarKeBlynk('V1', 0),
+    hantarKeBlynk('V2', 0),
+    hantarKeBlynk('V3', 0),
+    hantarKeBlynk('V4', 0)
+  ]);
 
   return res.json({ ok: true });
 });
@@ -424,5 +462,5 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Pelayan ZatNode aktif di port ${PORT} (AI: ${GEMINI_API_KEY ? 'Sedia' : 'Tiada Kunci'})`);
+  console.log(`Pelayan ZatNode aktif di port ${PORT} (AI: ${GEMINI_API_KEY ? 'Sedia' : 'Tiada Kunci'}, Blynk: ${BLYNK_TOKEN ? 'Sedia' : 'Tiada Token'})`);
 });
