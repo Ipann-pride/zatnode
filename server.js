@@ -172,9 +172,9 @@ function tunggu(ms) {
 
 async function panggilGeminiDenganSandaran(arahanSistem, contents) {
   const senaraiPercubaan = [
-    { model: 'gemini-flash-lite-latest', jedaMs: 0, hadMasaMs: 7000 },
-    { model: 'gemini-3.8-flash-lite', jedaMs: 200, hadMasaMs: 7000 },
-    { model: 'gemini-3.8-flash', jedaMs: 200, hadMasaMs: 8000 }
+    { model: 'gemini-2.5-flash', jedaMs: 0, hadMasaMs: 8000 },
+    { model: 'gemini-2.5-flash-lite', jedaMs: 200, hadMasaMs: 8000 },
+    { model: 'gemini-flash-lite-latest', jedaMs: 200, hadMasaMs: 8000 }
   ];
 
   let ralatTerakhir = null;
@@ -222,8 +222,8 @@ async function panggilGeminiDenganSandaran(arahanSistem, contents) {
   return { ok: false, data: ralatTerakhir };
 }
 
-// 1. Endpoint Chatbot AI Generatif (Dilindungi x-app-key & rate limit)
-app.post('/api/tanya-ai', sahkanAksesAplikasi, hadKadarAI, async (req, res) => {
+// 1. Endpoint Chatbot AI Generatif (Terbuka untuk localhost & pelawat luar, dilindungi rate limit)
+app.post('/api/tanya-ai', hadKadarAI, async (req, res) => {
   const { soalan, bahasa, konteks, sejarah } = req.body;
   const isBM = bahasa !== 'bi';
 
