@@ -155,11 +155,12 @@ async function semakBlynkDariServer() {
 
     const espLokalAktif = Boolean(state.masaKemaskini && (Date.now() - state.masaKemaskini < 10000));
     if (!espLokalAktif && v0 > 0) {
-      state.bmr = v0;
-      state.keperluan = v1;
-      if (!Number.isNaN(v2)) state.diambil = v2;
-      if (!Number.isNaN(v3)) state.baki = v3;
-      if (!Number.isNaN(v4)) state.air = v4;
+      state.perluSyncKeEsp = false;
+      state.bmr = Number(v0.toFixed(1));
+      state.keperluan = Number(v1.toFixed(1));
+      if (!Number.isNaN(v2)) state.diambil = Number(v2.toFixed(1));
+      if (!Number.isNaN(v3)) state.baki = Number(v3.toFixed(1));
+      if (!Number.isNaN(v4)) state.air = Math.round(v4);
     }
   } catch (err) {
     // Abaikan ralat rangkaian sementara
@@ -241,10 +242,10 @@ app.post('/api/tanya-ai', hadKadarAI, async (req, res) => {
   }
 
   const k = konteks || {};
-  const bmrVal = Math.round(Number(k.bmr) || state.bmr || 0);
-  const perluVal = Math.round(Number(k.keperluanKalori) || state.keperluan || 0);
-  const diambilVal = Math.round(Number(k.kaloriDiambil) || state.diambil || 0);
-  const bakiVal = Math.round(Number(k.bakiKalori) || state.baki || 0);
+  const bmrVal = Number((Number(k.bmr) || state.bmr || 0).toFixed(1));
+  const perluVal = Number((Number(k.keperluanKalori) || state.keperluan || 0).toFixed(1));
+  const diambilVal = Number((Number(k.kaloriDiambil) || state.diambil || 0).toFixed(1));
+  const bakiVal = Number((Number(k.bakiKalori) || state.baki || 0).toFixed(1));
   const airVal = Math.round(Number(k.airDiambil) || state.air || 0);
   const beratVal = Number(k.beratPengguna) || 0;
   const tinggiVal = Number(k.tinggiPengguna) || 0;
@@ -393,15 +394,15 @@ app.post('/api/data-esp32', sahkanESP32, (req, res) => {
 
   state.perluSyncKeEsp = false;
 
-  if (bmr !== undefined) state.bmr = Number(bmr) || 0;
-  if (keperluan !== undefined) state.keperluan = Number(keperluan) || 0;
-  if (diambil !== undefined) state.diambil = Number(diambil) || 0;
+  if (bmr !== undefined) state.bmr = Number((Number(bmr) || 0).toFixed(1));
+  if (keperluan !== undefined) state.keperluan = Number((Number(keperluan) || 0).toFixed(1));
+  if (diambil !== undefined) state.diambil = Number((Number(diambil) || 0).toFixed(1));
   if (baki !== undefined) {
-    state.baki = Number(baki) || 0;
+    state.baki = Number((Number(baki) || 0).toFixed(1));
   } else {
-    state.baki = Math.max(0, state.keperluan - state.diambil);
+    state.baki = Math.max(0, Number((state.keperluan - state.diambil).toFixed(1)));
   }
-  if (air !== undefined) state.air = Number(air) || 0;
+  if (air !== undefined) state.air = Math.round(Number(air) || 0);
 
   return res.json({ status: 'OK' });
 });
@@ -412,11 +413,11 @@ app.post('/api/kemaskini-web', sahkanAksesAplikasi, async (req, res) => {
 
   waktuKunciWeb = Date.now() + 8000;
 
-  if (bmr !== undefined) state.bmr = Number(bmr) || 0;
-  if (keperluan !== undefined) state.keperluan = Number(keperluan) || 0;
-  if (diambil !== undefined) state.diambil = Number(diambil) || 0;
-  if (baki !== undefined) state.baki = Number(baki) || 0;
-  if (air !== undefined) state.air = Number(air) || 0;
+  if (bmr !== undefined) state.bmr = Number((Number(bmr) || 0).toFixed(1));
+  if (keperluan !== undefined) state.keperluan = Number((Number(keperluan) || 0).toFixed(1));
+  if (diambil !== undefined) state.diambil = Number((Number(diambil) || 0).toFixed(1));
+  if (baki !== undefined) state.baki = Number((Number(baki) || 0).toFixed(1));
+  if (air !== undefined) state.air = Math.round(Number(air) || 0);
   if (bahasa) state.bahasa = bahasa;
 
   state.versiWeb += 1;

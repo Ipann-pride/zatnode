@@ -2267,11 +2267,11 @@
           watakAktif = d.watakAktif;
           watakSudahDipilih = Boolean(d.watakSudahDipilih);
         }
-        bmr = Number(d.bmr) || 0;
-        keperluanKalori = Number(d.keperluanKalori) || 0;
-        kaloriDiambil = Number(d.kaloriDiambil) || 0;
-        bakiKalori = Number(d.bakiKalori) || 0;
-        airDiambil = Math.max(0, Math.min(HAD_AIR_MAKS, Number(d.airDiambil) || 0));
+        bmr = Number((Number(d.bmr) || 0).toFixed(1));
+        keperluanKalori = Number((Number(d.keperluanKalori) || 0).toFixed(1));
+        kaloriDiambil = Number((Number(d.kaloriDiambil) || 0).toFixed(1));
+        bakiKalori = Number((Number(d.bakiKalori) || 0).toFixed(1));
+        airDiambil = Math.max(0, Math.min(HAD_AIR_MAKS, Math.round(Number(d.airDiambil) || 0)));
         beratPengguna = Number(d.beratPengguna) || 0;
         tinggiPengguna = Number(d.tinggiPengguna) || 0;
         saatMinum = Number(d.saatMinum) > 0 ? Number(d.saatMinum) : MASA_MINUM;
@@ -2372,7 +2372,7 @@
         const namaDikesan = padanan ? padanan.nama : (ramalan[0] ? ramalan[0].className.split(',')[0] : 'Hidangan Makanan');
         const nilaiKcal = padanan ? padanan.kcal : 350;
 
-        kaloriDiambil += nilaiKcal;
+        kaloriDiambil = Number((kaloriDiambil + nilaiKcal).toFixed(1));
         bakiKalori = Math.max(0, Number((keperluanKalori - kaloriDiambil).toFixed(1)));
         kemaskiniPaparan();
         simpanKeadaan();
@@ -2405,8 +2405,8 @@
     tinggiPengguna = tinggi;
 
     let hasilBmr = (10 * berat) + (6.25 * tinggi) - (5 * umur) + (jantina === '1' ? 5 : -161);
-    bmr = Math.max(0, Math.round(hasilBmr));
-    keperluanKalori = Math.round(bmr * faktor);
+    bmr = Math.max(0, Number(hasilBmr.toFixed(1)));
+    keperluanKalori = Number((bmr * faktor).toFixed(1));
     bakiKalori = Math.max(0, Number((keperluanKalori - kaloriDiambil).toFixed(1)));
     sudahDikira = true;
 
@@ -2442,7 +2442,7 @@
     const nilai = Number(inp.value);
     if (!nilai || nilai <= 0) return;
 
-    kaloriDiambil += Math.round(nilai);
+    kaloriDiambil = Number((kaloriDiambil + nilai).toFixed(1));
     bakiKalori = Math.max(0, Number((keperluanKalori - kaloriDiambil).toFixed(1)));
     inp.value = '';
 
@@ -2726,14 +2726,14 @@
         }
       }
 
-      if (Date.now() > kunciTindihHingga && !d.perluSyncKeEsp) {
+      if (Date.now() > kunciTindihHingga) {
         if (Number(d.bmr) > 0) {
           const airSebelum = airDiambil;
-          bmr = Number(d.bmr) || 0;
-          keperluanKalori = Number(d.keperluan) || 0;
-          kaloriDiambil = Number(d.diambil) || 0;
-          bakiKalori = Number(d.baki) || 0;
-          airDiambil = Math.max(0, Math.min(HAD_AIR_MAKS, Number(d.air) || 0));
+          bmr = Number((Number(d.bmr) || 0).toFixed(1));
+          keperluanKalori = Number((Number(d.keperluan) || 0).toFixed(1));
+          kaloriDiambil = Number((Number(d.diambil) || 0).toFixed(1));
+          bakiKalori = Number((Number(d.baki) || 0).toFixed(1));
+          airDiambil = Math.max(0, Math.min(HAD_AIR_MAKS, Math.round(Number(d.air) || 0)));
           sudahDikira = true;
 
           document.getElementById('languageOverlay').style.display = 'none';
